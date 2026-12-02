@@ -1,0 +1,16 @@
+{
+  "tagged_column": "caption",
+  "rules": {
+    "signage": "\\b(sign|signs|reads|says|written|writing|words?|letters?|text|banner|logo|menu|label)\\b",
+    "counting": "\\b(two|three|four|five|six|seven|eight|nine|ten|pair of|couple of)\\b",
+    "spatial": "\\b(next to|beside|behind|in front of|underneath|beneath|above|below|between|under(?! (a |the )?(\\w+ )?sky)|(on|to) the (left|right)|(left|right) side)\\b",
+    "people": "\\b(man|men|woman|women|person|people|boy|boys|girl|girls|child|children|kid|kids|guy|lady|player|players|skier|surfer|skateboarder|crowd|couple(?! of))\\b"
+  },
+  "priority": [
+    "signage",
+    "counting",
+    "spatial",
+    "people"
+  ],
+  "n_captions": 1000
+}
