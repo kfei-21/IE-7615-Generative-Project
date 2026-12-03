@@ -246,3 +246,6 @@ results/**/sample_*.png
 # OS files
 .DS_Store
 Thumbs.db
+
+# Milestone 3 generated images stay on Drive
+results/milestone3/images/
