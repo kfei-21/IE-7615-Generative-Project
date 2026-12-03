@@ -186,6 +186,21 @@ submission strips. It does not generate images.
 Regenerating all 210 SD 2.1 images in a second session gave pixel-identical images and identical
 CLIP scores; only the time per image changed (about 9%), so timings are compared within a session only.
 
+### Milestone 3
+#### 06_generate_m3.ipynb
+Generates one run per execution for one model and one setting (`MODEL_TAG` + `RUN_NAME` in the config cell). Captions are the 1,000 IDs in `data/fid_reference_ids.json`. Fixed settings: DDIM, 30 steps, 512x512, fp16, per-image seeds (42 + image_id).
+
+| Run name | Guidance | Caption column |
+|---|---|---|
+| g3 | 3 | caption |
+| g7.5 | 7.5 | caption |
+| g15 | 15 | caption |
+| long | 7.5 | caption_longest |
+
+Each is run for `sd15` and `sd21`, giving 8 runs. Writes (in `results/milestone3/`): `run_log_<RUN_TAG>.csv`, `config_<RUN_TAG>.json`, `completeness_<RUN_TAG>.json`, `preview_<RUN_TAG>.png`, and the images in `images/<RUN_TAG>/` (Drive only).
+Rerunning: finished images are skipped, so an interrupted run resumes.
+Check: `COMPLETE: <RUN_TAG> (1000/1000 images)`.
+
 ## Results
 
 ### Milestone 1
@@ -218,6 +233,8 @@ Stored in `results/milestone2/`:
   sweep at 10 steps, prompt 214200) and the 10 images in them
 
 Settings fixed for Milestone 3: DDIM, 30 steps, guidance 7.5, seed 42 for both models.
+
+### Milestone 3
 
 ## Data and large files
 
