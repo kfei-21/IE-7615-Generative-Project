@@ -9,7 +9,7 @@ Course: IE 7615 Deep Learning for AI.
 ## Status
 - Milestone 1 (setup, dataset preparation, text→embedding baseline, sample testing): complete.
 - Milestone 2 (baseline conditional generation, guidance and noise-schedule tuning): complete.
-
+- Milestone 3 (full evaluation: 8 generation runs on the 1,000-image FID set, FID/KID/IS/CLIP metrics, blind human ratings): in progress.
 ## Repository structure
 
 ```
@@ -28,9 +28,11 @@ Course: IE 7615 Deep Learning for AI.
 │   ├── 03_eval_sets.ipynb
 │   ├── 04_generate.ipynb
 │   └── 05_evaluate.ipynb
+│   ├── 06_generate_m3.ipynb
 ├── results/
 │   ├── milestone1/                  # per-model configs, token stats, figures
-│   └── milestone2/                  # generation logs, CLIP scores, plots, samples, report
+│   └── milestone2/                  # generation logs, CLIP scores, plots, samples, report**
+│   └── milestone3/                  # # run logs, configs, completeness checks, metrics, ratings, plots
 └── src/                             # reusable modules (later milestones)
 ```
 
