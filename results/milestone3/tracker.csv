@@ -1,0 +1,9 @@
+run_tag,config_found,completeness_found,setting_diffs,images,planned,log_rows,blank,status,paired_ids
+m3_sd15_g7.5,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
+m3_sd15_g3,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
+m3_sd15_g15,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
+m3_sd15_long,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
+m3_sd21_g7.5,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
+m3_sd21_g3,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
+m3_sd21_g15,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
+m3_sd21_long,True,True,0,1000,1000,1000,0,COMPLETE,same IDs
