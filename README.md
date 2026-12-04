@@ -29,11 +29,14 @@ Course: IE 7615 Deep Learning for AI.
 │   ├── 04_generate.ipynb
 │   └── 05_evaluate.ipynb
 │   ├── 06_generate_m3.ipynb
+│   └── 06b_rating_sheet.ipynb
+│   ├── 07_metrics.ipynb
 ├── results/
 │   ├── milestone1/                  # per-model configs, token stats, figures
 │   └── milestone2/                  # generation logs, CLIP scores, plots, samples, report**
-│   └── milestone3/                  # # run logs, configs, completeness checks, metrics, ratings, plots
-└── src/                             # reusable modules (later milestones)
+│   └── milestone3/                  # # run logs, configs, completeness checks, metrics, ratings, plots                            # 
+└── src/
+    └── track_runs.py                # checks all 8 Milestone 3 runs against the plan
 ```
 
 Images and embeddings are not stored in this repo (see [Data and large files](#data-and-large-files)).
@@ -58,6 +61,10 @@ MyDrive/IE7615_Project2/
     ├── milestone1/       # configs, token stats, figures, individual samples
     └── milestone2/       # logs, scores, plots, samples, report
         └── images/       # all 420 generated images and review sheets (Drive only)
+    └── milestone3/       # run logs, configs, completeness checks, metrics, ratings, plots
+        └── images/       # 8 runs × 1,000 generated images, one folder per run tag (Drive only)
+        └── category/     # CLIP score by caption category
+        └── rating/       # rating booklet, template and one ratings_<name>.csv per rater
 ```
 
 The folder is shared with team members. A shared folder appears under **Shared with me**, not
@@ -75,6 +82,7 @@ torchvision==0.26.0
 diffusers==0.42.1
 transformers==5.22.0
 accelerate==1.15.0
+torch-fidelity==0.3.0 
 ```
 
 If pip reports that it installed or changed a package, restart the session and run all again.
@@ -187,6 +195,13 @@ Regenerating all 210 SD 2.1 images in a second session gave pixel-identical imag
 CLIP scores; only the time per image changed (about 9%), so timings are compared within a session only.
 
 ### Milestone 3
+Eight runs of 1,000 images each (4 per model) on the 1,000-image FID reference set, with the same caption IDs for both models. Fixed for every run: DDIM, 30 steps, 512×512, fp16, safety checker off, per-image seeds (42 + image_id, so a caption gets the same noise in every run and for both models). Only the guidance and the caption column change between runs.
+
+#### 03b_m3_inputs.ipynb
+Builds the Milestone 3 inputs from the Milestone 1 data without overwriting anything: a copy of the manifest with an added `caption_longest` column (same cleaning as `01_data_prep`), and keyword-rule tags for the 1,000 FID captions (counting, spatial, people, signage, other). The longest-caption embeddings come from running the two `02_text_embeddings` notebooks with `CAPTION_COL = "caption_longest"`. In the FID set 803 of the 1,000 longest captions differ from the first caption and 197 are identical; no caption is truncated at 77 tokens.
+
+Writes: `data/manifest_longest.csv`, `data/caption_tags_m3.csv` (with the tag rules), `embeddings/text_embeddings_{MODEL_TAG}_caption_longest.pt`
+
 #### 06_generate_m3.ipynb
 Generates one run per execution for one model and one setting (`MODEL_TAG` + `RUN_NAME` in the config cell). Captions are the 1,000 IDs in `data/fid_reference_ids.json`. Fixed settings: DDIM, 30 steps, 512x512, fp16, per-image seeds (42 + image_id).
 
@@ -197,10 +212,40 @@ Generates one run per execution for one model and one setting (`MODEL_TAG` + `RU
 | g15 | 15 | caption |
 | long | 7.5 | caption_longest |
 
-Each is run for `sd15` and `sd21`, giving 8 runs. Writes (in `results/milestone3/`): `run_log_<RUN_TAG>.csv`, `config_<RUN_TAG>.json`, `completeness_<RUN_TAG>.json`, `preview_<RUN_TAG>.png`, and the images in `images/<RUN_TAG>/` (Drive only).
+Each is run for `sd15` and `sd21`, giving 8 runs. With `SMOKE = True` the first 20 captions are generated under a `smoke_` tag that never mixes with a full run.
+Writes (in `results/milestone3/`): `run_log_<RUN_TAG>.csv`, `config_<RUN_TAG>.json`, `completeness_<RUN_TAG>.json`, `preview_<RUN_TAG>.png`, `run_log.csv` (the full runs merged), and the images in `images/<RUN_TAG>/` (Drive only).
 Rerunning: finished images are skipped, so an interrupted run resumes.
-Check: `COMPLETE: <RUN_TAG> (1000/1000 images)`.
+Check: `COMPLETE: <RUN_TAG> (1000/1000 images)`; a full run reproduces its smoke images (max pixel difference 0.000).
 
+#### 06b_rating_sheet.ipynb
+Builds the blind human-rating sheet from the two guidance-7.5 runs: 50 FID captions (10 per caption type, seed 42), each shown with its SD 1.5 and SD 2.1 image on randomly assigned sides A and B (balanced 5 / 5 within each type). Raters see neither model names nor caption types. Each rater copies the template to `ratings_<name>.csv`, scores each image against its caption (2 match, 1 partial, 0 miss) and marks the preferred image (A, B or tie).
+
+Writes: `data/rating_sample_m3.csv`, `data/rating_key_m3.csv` (answer key, opened only after all ratings were in), `results/milestone3/rating/rating_booklet_m3.pdf`, `results/milestone3/rating/ratings_template_m3.csv`
+Check: 50 unique captions, 10 per type, 25 / 25 split of sides.
+
+#### 07_metrics.ipynb
+Scores the runs and builds the tables and plots. `MODE = "full"` scores the eight `m3_` runs; `MODE = "smoke"` runs the same code on the 20-image `smoke_` runs (pipeline check only, FID and KID are not meaningful at 20 images).
+
+- Metrics (`torch-fidelity` 0.3.0, pinned in `requirements.txt`): FID and KID against the 1,000 real images in `processed_512/`, Inception Score as mean ± SD over 10 splits, CLIP score with the Milestone 2 scorer.
+- Real references: CLIP score and Inception Score of the real images, and a real-vs-real noise floor (FID and KID between two halves of 500 images).
+- Analyses: guidance (FID against CLIP score), first against longest caption, and the human-rating analysis (agreement, pass rates per model and caption type, correlation with CLIP score).
+
+Writes (in `results/milestone3/`): `clip_scores_<RUN_TAG>.csv`, `metrics_results.csv`, `metrics_smoke.csv`, `metrics_real_reference.json`, `metrics_noise_floor.json`, `run_log_scored.csv`, `main_table.csv`, `main_table.md`, `first_vs_longest.csv`, `rating_summary.csv`, `plot_fid_vs_clip.png`, `plot_first_vs_longest.png`, `plot_rating_analysis.png`
+Rerunning: runs already in `metrics_results.csv` are skipped unless `RECOMPUTE = True`.
+Check: every run is validated before scoring (complete, settings match the plan, same caption IDs for both models); a run that fails is listed and not scored.
+
+#### 08_category_breakdown.ipynb
+Adds a per-category view to the `07_metrics` results. Joins each run's per-image CLIP scores onto `run_log.csv` by filename and onto the caption categories in `data/caption_tags_m3.csv`. Reports mean CLIP score by run and caption category, and paired differences (guidance 3 → 7.5 for each model, 7.5 → 15 for SD 2.1-base, SD 1.5 → SD 2.1 at guidance 7.5) with standard errors; a difference counts as clear when it exceeds twice its standard error.
+
+Writes (in `results/milestone3/category/`): `clip_by_category.csv`, `clip_delta_by_category.csv`
+Rerunning: only fully scored runs (1000/1000) are included; rerun after the remaining runs are scored.
+
+#### src/track_runs.py
+Checks the eight runs against the plan: planned against complete, settings matching the plan, and both models using the same caption IDs. Reads `completeness_<RUN_TAG>.json`, `config_<RUN_TAG>.json` and `run_log_<RUN_TAG>.csv`.
+
+Run: `python src/track_runs.py`
+Writes: `results/milestone3/tracker.csv`
+Check: `8 / 8` runs `COMPLETE`.
 ## Results
 
 ### Milestone 1
