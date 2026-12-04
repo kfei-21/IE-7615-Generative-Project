@@ -280,6 +280,46 @@ Stored in `results/milestone2/`:
 Settings fixed for Milestone 3: DDIM, 30 steps, guidance 7.5, seed 42 for both models.
 
 ### Milestone 3
+Stored in `results/milestone3/`:
+
+- `run_log.csv`: generation log, 8,000 rows, one per image (run tag, model, caption column and text, scheduler, steps, guidance, seed, file name, generation time, peak GPU memory, GPU); per-run logs in `run_log_<RUN_TAG>.csv`
+- `config_<RUN_TAG>.json`, `completeness_<RUN_TAG>.json`, `preview_<RUN_TAG>.png`: fixed settings, completeness result and the first 10 images of each run
+- `tracker.csv`: planned against complete for the 8 runs
+- `metrics_results.csv`, `main_table.csv`, `main_table.md`: FID, KID, Inception Score and CLIP score for each run; `metrics_real_reference.json`, `metrics_noise_floor.json`: real-image references and the real-vs-real floor; `metrics_smoke.csv`: smoke-test scores
+- `first_vs_longest.csv`, `first_vs_longest_identical_ids.csv`: first against longest caption, and the 197 prompts where they are identical
+- `rating/`: blind rating booklet, template and the four raters' files; `rating_summary.csv`: agreement, pass rates, preference and correlation with CLIP score
+- `category/`: `clip_by_category.csv` (CLIP score by run and caption category), `clip_delta_by_category.csv` (paired differences with standard errors)
+- `plot_fid_vs_clip.png`, `plot_first_vs_longest.png`, `plot_rating_analysis.png`: the three plots
+
+Settings differ from the Milestone 2 note above: guidance is 3, 7.5 or 15 depending on the run, and seeds are per image (42 + `image_id`). DDIM, 30 steps and 512×512 are unchanged.
+
+Main results (1,000 images per run, against the 1,000 real images; KID in units of 10⁻³):
+
+| Model | Run | FID | KID | Inception Score | CLIP score |
+|---|---|---|---|---|---|
+| SD 1.5 | g3 | 63.77 | 1.36 | 23.58 | 30.49 |
+| SD 1.5 | g7.5 | 66.59 | 4.73 | 23.91 | 31.28 |
+| SD 1.5 | g15 | 69.68 | 6.30 | 23.03 | 31.51 |
+| SD 1.5 | long (7.5) | 64.94 | 4.33 | 24.22 | 31.50 |
+| SD 2.1-base | g3 | 63.38 | 1.95 | 23.07 | 30.62 |
+| SD 2.1-base | g7.5 | 66.35 | 5.32 | 23.97 | 31.29 |
+| SD 2.1-base | g15 | 70.20 | 6.86 | 22.59 | 31.43 |
+| SD 2.1-base | long (7.5) | 65.76 | 4.89 | 23.86 | 31.62 |
+| Real images | reference | – | – | 22.90 | 30.26 |
+| Real vs real (500 / 500) | noise floor | 99.71 | 0.05 | – | – |
+
+Human ratings (four raters, 50 captions, 10 per caption type; strict pass = score 2, match):
+
+| Model | Overall (weighted) | Counting | Spatial | People | Signage | Other |
+|---|---|---|---|---|---|---|
+| SD 1.5 | 60.9% | 65.0% | 62.5% | 52.5% | 30.0% | 67.5% |
+| SD 2.1-base | 71.7% | 72.5% | 55.0% | 67.5% | 25.0% | 82.5% |
+
+- **Guidance:** raising guidance from 3 to 15 raises CLIP score and worsens FID for both models.
+- **Models:** at guidance 7.5 the two models are indistinguishable on FID (66.59 and 66.35) and CLIP score (31.28 and 31.29).
+- **Longest caption:** lowers FID for both models (to 64.94 and 65.76) and lowers CLIP score against the first caption.
+- **Human ratings:** Fleiss' κ 0.37; the weighted strict pass rate leans toward SD 2.1-base, but the interval on the difference reaches zero; human score and CLIP score are essentially uncorrelated (Spearman 0.07).
+- **Caption types:** signage is the weakest type for both models in the human ratings and reacts most to guidance in CLIP score; at guidance 7.5 no caption type differs clearly between the two models.
 
 ## Data and large files
 
