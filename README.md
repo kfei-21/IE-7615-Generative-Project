@@ -200,6 +200,20 @@ Eight runs of 1,000 images each (4 per model) on the 1,000-image FID reference s
 #### 03b_m3_inputs.ipynb
 Builds the Milestone 3 inputs from the Milestone 1 data without overwriting anything: a copy of the manifest with an added `caption_longest` column (same cleaning as `01_data_prep`), and keyword-rule tags for the 1,000 FID captions (counting, spatial, people, signage, other). The longest-caption embeddings come from running the two `02_text_embeddings` notebooks with `CAPTION_COL = "caption_longest"`. In the FID set 803 of the 1,000 longest captions differ from the first caption and 197 are identical; no caption is truncated at 77 tokens.
 
+#### `03c_text_embeddings_longest_sd15.ipynb` / `03c_text_embeddings_longest_sd21.ipynb`
+Copies of the two `02_text_embeddings` notebooks that embed the longest captions for Milestone 3. Three config lines
+change: `MANIFEST_NAME = "manifest_longest.csv"`, `CAPTION_COL = "caption_longest"` and `RESULTS = results/milestone3`.
+Checkpoints, revisions, seed and the 77-token padding are unchanged; the end-to-end check and sample generation are
+removed, since that pipeline was verified in Milestone 1. The two notebooks differ only in `CKPT`, `REVISION` and
+`MODEL_TAG`, as in Milestone 1.
+
+- **Input:** `data/manifest_longest.csv` (from `03b_m3_inputs`)
+- **Writes:** `embeddings/text_embeddings_{MODEL_TAG}_caption_longest.pt`,
+  `results/milestone3/embedding_config_{MODEL_TAG}_caption_longest.json`,
+  `results/milestone3/token_stats_{MODEL_TAG}_caption_longest.csv`
+- **Rerunning:** with `OVERWRITE = False` (the default), an existing embedding file is not replaced; instead it is
+  checked against the fresh run. Expected output: `matches this run: True`.
+
 Writes: `data/manifest_longest.csv`, `data/caption_tags_m3.csv` (with the tag rules), `embeddings/text_embeddings_{MODEL_TAG}_caption_longest.pt`
 
 #### 06_generate_m3.ipynb
@@ -246,8 +260,24 @@ Checks the eight runs against the plan: planned against complete, settings match
 Run: `python src/track_runs.py`
 Writes: `results/milestone3/tracker.csv`
 Check: `8 / 8` runs `COMPLETE`.
-## Results
 
+### Checks each Milestone 3 run should pass
+
+| Notebook | Check | Expected |
+|---|---|---|
+| 03c | Shapes | `[2000, 77, 768]` (SD 1.5) / `[2000, 77, 1024]` (SD 2.1), no NaNs |
+| 03c | Truncation | 0 / 2000 longest captions over 77 tokens (longest: 52 tokens) |
+| 03c | Saved embeddings | match the fresh run (`matches this run: True`) |
+| 06 | Completeness | `COMPLETE: <RUN_TAG> (1000/1000 images)`: no missing, duplicate, mismatched or blank images |
+| 06 | Saved vs fresh embeddings | cosine 1.00000 for the test captions and the empty prompt |
+| 06 | Full run vs smoke run | the first 20 images match the smoke images (max pixel difference 0.000) |
+| 06 | Identical captions | for the 197 captions where first = longest, the long images equal the g7.5 images (max pixel difference 0) |
+| 07 | Validation | all 8 runs validated and scored (`8/8 runs scored`) |
+| 07 | Smoke scoring | smoke metrics are finite (pipeline check only) |
+| 08 | Scored runs | every included run has 1000 / 1000 scored images; runs still being scored are listed and skipped |
+| track_runs | Tracker | 8 / 8 `COMPLETE`, same caption IDs for both models in every pair |
+
+## Results
 ### Milestone 1
 Stored in `results/milestone1/`:
 
