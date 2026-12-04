@@ -1,0 +1,26 @@
+{
+  "run_tag": "m3_sd21_long",
+  "planned": 1000,
+  "images": 1000,
+  "log_rows": 1000,
+  "missing_images": 0,
+  "missing_log_rows": 0,
+  "duplicate_log_rows": 0,
+  "setting_mismatches": 0,
+  "wrong_size_or_mode": 0,
+  "blank_images": 0,
+  "images_outside_plan": 0,
+  "leftover_tmp_files": 0,
+  "gpu_names": [
+    "Tesla T4"
+  ],
+  "mean_gen_time_s": 4.587,
+  "peak_gpu_mem_gb": 3.249,
+  "checked": "2026-12-03T05:35:56",
+  "complete": true,
+  "examples": {
+    "missing_images": [],
+    "blank": [],
+    "mismatch": []
+  }
+}
