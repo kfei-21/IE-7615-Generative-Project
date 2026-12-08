@@ -10,7 +10,7 @@ Course: IE 7615 Deep Learning for AI.
 - Milestone 1 (setup, dataset preparation, text→embedding baseline, sample testing): complete.
 - Milestone 2 (baseline conditional generation, guidance and noise-schedule tuning): complete.
 - Milestone 3 (full evaluation: 8 generation runs on the 1,000-image FID set, FID/KID/IS/CLIP metrics,
-  blind human ratings, per-category breakdown): all runs generated, scored and rated; draft report in progress.
+  blind human ratings, per-category breakdown): complete, report submitted 12/4/26.
 
 ## Repository structure
 
@@ -45,7 +45,7 @@ Course: IE 7615 Deep Learning for AI.
 ├── results/
 │   ├── milestone1/                  # per-model configs, token stats, figures
 │   ├── milestone2/                  # generation logs, CLIP scores, plots, samples, report
-│   └── milestone3/                  # run logs, configs, completeness checks, metrics, plots
+│   └── milestone3/                  # run logs, configs, completeness checks, metrics, plots, report
 │       ├── category/                # CLIP score by caption type
 │       └── rating/                  # rating booklet, template, one ratings_<name>.csv per rater
 └── src/
@@ -356,6 +356,7 @@ pixel-comparable between the two milestones.
 ### Milestone 3
 Stored in `results/milestone3/`:
 
+- `Milestone3_Report.pdf`: the submitted report (setup, method, results, caption types, gallery, generation log)
 - `run_log.csv`: generation log, 8,000 rows, one per image; per-run logs in `run_log_<RUN_TAG>.csv`
 - `config_<RUN_TAG>.json`, `completeness_<RUN_TAG>.json`, `preview_<RUN_TAG>.png`: settings, completeness
   result and the first 10 images of each run (including the `smoke_` runs)
@@ -404,8 +405,12 @@ Human ratings (four raters, 50 captions, 10 per caption type; strict pass = scor
 - **Longest caption:** lowers FID for both models (to 64.94 and 65.76) and lowers CLIP score against the first
   caption (by 3.72 ± 0.15 and 3.57 ± 0.14 on the 803 changed captions), as expected for images that show detail
   the first caption does not mention.
-- **Human ratings:** Fleiss' κ 0.37; the weighted strict pass rate leans toward SD 2.1-base, but the interval on
-  the difference reaches zero; human score and CLIP score are essentially uncorrelated (Spearman 0.07).
+- **Human ratings:** agreement is fair to moderate (Fleiss' κ 0.37, mean pairwise weighted κ 0.50); the weighted
+  strict pass rate leans toward SD 2.1-base, but the interval on the difference reaches zero; human score and CLIP
+  score are essentially uncorrelated (Spearman 0.07). One rating pair was not blind for at least one rater;
+  leaving it out changes no result.
+- **Metric limits:** CLIP score rewards garbled text: signs with misspelled lettering are among both models'
+  highest-scoring images, while raters found signage the hardest caption type.
 - **Caption types:** signage is the weakest type for both models in the human ratings and shows the largest
   CLIP effects in every comparison, but rests on 28 captions (10 in the ratings).
 
@@ -419,10 +424,10 @@ by running the notebooks.
 | `data/processed_512/` | 2,000 PNGs, 512×512 | <https://drive.google.com/drive/folders/1xVKOTaHNhwKxA3evtWOuCRykhnaNRFEL?usp=drive_link> |
 | `embeddings/text_embeddings_sd15_caption.pt` | 2000×77×768, fp16, ~236 MB | <https://drive.google.com/file/d/1fI-lKd30xSl6aw_Qo8Gc0ruHwRw4tbXJ/view?usp=drive_link> |
 | `embeddings/text_embeddings_sd21_caption.pt` | 2000×77×1024, fp16, ~315 MB | <https://drive.google.com/file/d/1elwu75heCKvm4fYQqzOIxI07avkxgeFc/view?usp=drive_link> |
-| `embeddings/text_embeddings_sd15_caption_longest.pt` | 2000×77×768, fp16, ~236 MB | <Drive link> |
-| `embeddings/text_embeddings_sd21_caption_longest.pt` | 2000×77×1024, fp16, ~315 MB | <Drive link> |
+| `embeddings/text_embeddings_sd15_caption_longest.pt` | 2000×77×768, fp16, ~236 MB | <https://drive.google.com/file/d/1-9RIzmNcYURMf8OqFXmM7AKzJtUXo8ub/view?usp=drive_link> |
+| `embeddings/text_embeddings_sd21_caption_longest.pt` | 2000×77×1024, fp16, ~315 MB | <https://drive.google.com/file/d/1teIPTtNKbQpG8_EzjBovJuiw2vTNOp6C/view?usp=drive_link> |
 | `results/milestone2/images/` | 420 PNGs, 512×512 (210 per model) | <https://drive.google.com/drive/folders/10HhBUZYjT8WpyO17np3HQuW2jyM_O8Vo?usp=drive_link> |
-| `results/milestone3/images/` | 8,000 PNGs, 512×512 (8 runs × 1,000) | <Drive link> |
+| `results/milestone3/images/` | 8,000 PNGs, 512×512 (8 runs × 1,000) | <https://drive.google.com/drive/folders/1F56KagtgZbidzIIDmMUHT0xdqwxLdfl3?usp=drive_link> |
 
 Embeddings are stored in the same row order as `manifest.csv` and include the `image_id` list, the
 empty-prompt embedding for classifier-free guidance, the checkpoint and the revision.
