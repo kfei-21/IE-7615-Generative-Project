@@ -3,3 +3,5 @@ diffusers==0.42.1
 transformers==5.22.0
 accelerate==1.15.0
 torchvision==0.26.0
+torch-fidelity==0.3.0
+gradio==6.33.0

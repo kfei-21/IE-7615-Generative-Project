@@ -97,6 +97,7 @@ diffusers==0.42.1
 transformers==5.22.0
 accelerate==1.15.0
 torch-fidelity==0.3.0
+gradio==6.33.0
 ```
 
 If pip reports that it installed or changed a package, restart the session and run all again.
@@ -292,6 +293,24 @@ models using the same caption IDs. Reads `completeness_<RUN_TAG>.json`, `config_
 - **Run:** `python src/track_runs.py`
 - **Writes:** `results/milestone3/tracker.csv`
 
+### Final demo
+
+#### `10_demo_app.ipynb`
+A Gradio app for live prompts. Generates with SD 1.5, SD 2.1-base or both side by side, using the same pinned
+checkpoints, DDIM sampler and seed rule as Milestone 3, and shows each image with its CLIP score, where that score
+falls among the model's 1,000 evaluated images, and the generation time. A live panel shows the pipeline stages
+(encode → denoise → decode → safety check → score) while each image is made. SD 1.5's safety checker runs on both
+models' outputs for live prompts.
+
+![Demo app](results/demo/app_screenshot.png)
+
+- **Launch:** open your own Drive copy, set the runtime to T4, Restart session and Run all (about 3–4 minutes),
+  then open the `gradio.live` link printed under the app cell. The link works only while the notebook runs.
+- **Checks in the notebook:** the saved-embedding path reproduces the Milestone 3 image exactly (max pixel
+  difference 0), the live-prompt path is visually identical (mean difference under 2 of 255), and the CLIP scorer
+  matches `07_metrics` exactly.
+- **Writes:** `results/demo/demo_log.csv` (one row per image) and `results/demo/images/` (Drive only, not committed).
+
 ### Checks each run should pass
 
 | Notebook | Check | Expected |
@@ -317,6 +336,8 @@ models using the same caption IDs. Reads `completeness_<RUN_TAG>.json`, `config_
 | 06b | Rating sheet | 50 unique captions, 10 per type, 5 / 5 sides within each type |
 | 07 | Validation | all 8 runs validated and scored (8/8) |
 | 08 | Scored runs | every included run has 1000 / 1000 scored images |
+| 09 | Milestone 3 results | SD 1.5 and SD 2.1 5 highest and lowest CLIP Score (guidance=7.5) |
+| 10 | Reproduces Milestone 3 | (A) max pixel difference 0; CLIP score equals the 07 file |
 | track_runs | Tracker | 8 / 8 COMPLETE, same caption IDs for both models in every pair |
 
 Regenerating all 210 Milestone 2 SD 2.1 images in a second session gave pixel-identical images and

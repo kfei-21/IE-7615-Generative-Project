@@ -242,6 +242,8 @@ data/processed_512/
 
 # Individual generated samples stay on Drive (each one already appears in a grid)
 results/**/sample_*.png
+results/demo/images/
+results/demo/demo_log.csv
 
 # OS files
 .DS_Store
