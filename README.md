@@ -11,6 +11,11 @@ Course: IE 7615 Deep Learning for AI.
 - Milestone 2 (baseline conditional generation, guidance and noise-schedule tuning): complete.
 - Milestone 3 (full evaluation: 8 generation runs on the 1,000-image FID set, FID/KID/IS/CLIP metrics,
   blind human ratings, per-category breakdown): complete, report submitted 12/4/26.
+- Final deliverables (live demo app, IEEE final report, presentation slides): demo app complete;
+  report and slides due 12/13/26.
+
+No model is trained or fine-tuned: both checkpoints are used as released, and the project studies how
+captions and sampling settings (guidance, scheduler, steps) change the output.
 
 ## Repository structure
 
@@ -41,13 +46,16 @@ Course: IE 7615 Deep Learning for AI.
 │   ├── 06_generate_m3.ipynb
 │   ├── 06b_rating_sheet.ipynb
 │   ├── 07_metrics.ipynb
-│   └── 08_category_breakdown.ipynb
+│   ├── 08_category_breakdown.ipynb
+│   ├── 09_gallery_image.ipynb
+│   └── 10_demo_app.ipynb
 ├── results/
 │   ├── milestone1/                  # per-model configs, token stats, figures
 │   ├── milestone2/                  # generation logs, CLIP scores, plots, samples, report
-│   └── milestone3/                  # run logs, configs, completeness checks, metrics, plots, report
-│       ├── category/                # CLIP score by caption type
-│       └── rating/                  # rating booklet, template, one ratings_<name>.csv per rater
+│   ├── milestone3/                  # run logs, configs, completeness checks, metrics, plots, report
+│   │   ├── category/                # CLIP score by caption type
+│   │   └── rating/                  # rating booklet, template, one ratings_<name>.csv per rater
+│   └── demo/                        # demo app screenshot
 └── src/
     └── track_runs.py                # checks all 8 Milestone 3 runs against the plan
 ```
@@ -74,10 +82,11 @@ MyDrive/IE7615_Project2/
     ├── milestone1/       # configs, token stats, figures, individual samples
     ├── milestone2/       # logs, scores, plots, samples, report
     │   └── images/       # 420 generated images and review sheets (Drive only)
-    └── milestone3/       # run logs, configs, completeness checks, metrics, plots
-        ├── images/       # 8 runs × 1,000 generated images, one folder per run tag (Drive only)
-        ├── category/     # CLIP score by caption type
-        └── rating/       # rating booklet, template and one ratings_<name>.csv per rater
+    ├── milestone3/       # run logs, configs, completeness checks, metrics, plots
+    │   ├── images/       # 8 runs × 1,000 generated images, one folder per run tag (Drive only)
+    │   ├── category/     # CLIP score by caption type
+    │   └── rating/       # rating booklet, template and one ratings_<name>.csv per rater
+    └── demo/             # demo_log.csv and images/ from live prompts (Drive only)
 ```
 
 The folder is shared with team members by name with Editor access. A shared folder appears under
@@ -304,8 +313,11 @@ models' outputs for live prompts.
 
 ![Demo app](results/demo/app_screenshot.png)
 
+- **Settings in the app:** model (SD 1.5, SD 2.1-base or both), guidance scale, DDIM steps (10–50), seed or
+  random seed. Defaults match Milestone 3: guidance 7.5, 30 steps. Requests run one at a time.
 - **Launch:** open your own Drive copy, set the runtime to T4, Restart session and Run all (about 3–4 minutes),
   then open the `gradio.live` link printed under the app cell. The link works only while the notebook runs.
+  Start it about 10 minutes before presenting, and click one example to check it works.
 - **Checks in the notebook:** the saved-embedding path reproduces the Milestone 3 image exactly (max pixel
   difference 0), the live-prompt path is visually identical (mean difference under 2 of 255), and the CLIP scorer
   matches `07_metrics` exactly.
@@ -336,8 +348,10 @@ models' outputs for live prompts.
 | 06b | Rating sheet | 50 unique captions, 10 per type, 5 / 5 sides within each type |
 | 07 | Validation | all 8 runs validated and scored (8/8) |
 | 08 | Scored runs | every included run has 1000 / 1000 scored images |
-| 09 | Milestone 3 results | SD 1.5 and SD 2.1 5 highest and lowest CLIP Score (guidance=7.5) |
+| 09 | Milestone 3 results | 5 highest and lowest images per model, from `clip_scores_m3_*_g7.5.csv` |
 | 10 | Reproduces Milestone 3 | (A) max pixel difference 0; CLIP score equals the 07 file |
+| 10 | Safety checker | 8 / 8 normal test prompts not flagged; check adds under 0.2 s |
+| 10 | Memory | about 6 GB allocated with both pipelines, the CLIP scorer and the safety checker loaded (T4: 15.6 GB) |
 | track_runs | Tracker | 8 / 8 COMPLETE, same caption IDs for both models in every pair |
 
 Regenerating all 210 Milestone 2 SD 2.1 images in a second session gave pixel-identical images and
@@ -434,6 +448,13 @@ Human ratings (four raters, 50 captions, 10 per caption type; strict pass = scor
   highest-scoring images, while raters found signage the hardest caption type.
 - **Caption types:** signage is the weakest type for both models in the human ratings and shows the largest
   CLIP effects in every comparison, but rests on 28 captions (10 in the ratings).
+
+### Final demo
+Stored in `results/demo/`:
+
+- `app_screenshot.png`: the app with a side-by-side result
+
+The demo log and images from live prompts stay on Drive and are not committed.
 
 ## Data and large files
 
